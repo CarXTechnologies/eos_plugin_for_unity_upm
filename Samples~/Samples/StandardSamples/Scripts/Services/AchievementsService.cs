@@ -35,6 +35,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
     using Epic.OnlineServices;
     using Epic.OnlineServices.Achievements;
     using System.Threading.Tasks;
+    using Utility;
     using Debug = UnityEngine.Debug;
 
     /// <summary>
@@ -224,6 +225,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
             GetEOSAchievementInterface().QueryDefinitions(ref options, null, (ref OnQueryDefinitionsCompleteCallbackInfo data) =>
             {
+                if (!data.ResultCode.IsOperationComplete())
+                {
+                    return;
+                }
+
                 if (data.ResultCode != Result.Success)
                 {
                     Log($"Unable to query achievement definitions. Result code: {data.ResultCode}");
@@ -287,7 +293,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
         /// </returns>
         private Task<(Result ResultCode, List<PlayerAchievement> Achievements)> QueryPlayerAchievementsAsync(ProductUserId productUserId)
         {
-            Log($"Begin query player achievements for {ProductUserIdToString(productUserId)}");
+            Log($"Begin query player achievements for {ProductUserIdToString(productUserId).Redact()}");
 
             QueryPlayerAchievementsOptions options = new()
             {
@@ -299,6 +305,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
             GetEOSAchievementInterface().QueryPlayerAchievements(ref options, null, (ref OnQueryPlayerAchievementsCompleteCallbackInfo data) =>
             {
+                if (!data.ResultCode.IsOperationComplete())
+                {
+                    return;
+                }
+
                 if (data.ResultCode != Result.Success)
                 {
                     Log($"Error querying player achievements. Result code: {data.ResultCode}");
@@ -542,6 +553,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             GetEOSAchievementInterface().UnlockAchievements(ref options, null,
                 (ref OnUnlockAchievementsCompleteCallbackInfo data) =>
                 {
+                    if (!data.ResultCode.IsOperationComplete())
+                    {
+                        return;
+                    }
+
                     if (data.ResultCode != Result.Success)
                     {
                         tcs.SetResult((data.ResultCode, default));

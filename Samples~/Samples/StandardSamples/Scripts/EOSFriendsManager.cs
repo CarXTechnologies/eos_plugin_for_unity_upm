@@ -31,6 +31,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
     using Epic.OnlineServices.UserInfo;
     using System.Collections.Generic;
     using Epic.OnlineServices.UI;
+    using Utility;
 
     /// <summary>Class <c>FriendData</c> stores Friend data.</summary>
     public class FriendData
@@ -195,6 +196,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    return;
             //}
 
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             if (data.ResultCode != Result.Success)
             {
                 Debug.LogErrorFormat("Friends (SendInviteCallback): SendInvite error: {0}", data.ResultCode);
@@ -202,7 +208,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
                 return;
             }
 
-            Debug.LogFormat("Friends (SendInviteCallback): SendInvite Complete for user id: {0}", data.LocalUserId);
+            Debug.LogFormat("Friends (SendInviteCallback): SendInvite Complete for user id: {0}", data.LocalUserId.Redact());
             AddFriendCallback?.Invoke(Result.Success);
         }
 
@@ -235,6 +241,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    return;
             //}
 
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             if (data.ResultCode != Result.Success)
             {
                 Debug.LogErrorFormat("Friends (OnAcceptInviteCompleted): AcceptInvite error: {0}", data.ResultCode);
@@ -242,7 +253,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
                 return;
             }
 
-            Debug.LogFormat("Friends (OnAcceptInviteCompleted): Accept Invite Complete for user id: {0}", data.LocalUserId);
+            Debug.LogFormat("Friends (OnAcceptInviteCompleted): Accept Invite Complete for user id: {0}", data.LocalUserId.Redact());
             AcceptInviteCallback?.Invoke(Result.Success);
         }
 
@@ -275,6 +286,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    return;
             //}
 
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             if (data.ResultCode != Result.Success)
             {
                 Debug.LogErrorFormat("Friends (OnRejectInviteCompleted): RejectInvite error: {0}", data.ResultCode);
@@ -282,7 +298,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
                 return;
             }
 
-            Debug.LogFormat("Friends (OnRejectInviteCompleted): Reject Invite Complete for user id: {0}", data.LocalUserId);
+            Debug.LogFormat("Friends (OnRejectInviteCompleted): Reject Invite Complete for user id: {0}", data.LocalUserId.Redact());
             RejectInviteCallback?.Invoke(Result.Success);
         }
 
@@ -313,6 +329,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    return;
             //}
 
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             if (data.ResultCode != Result.Success)
             {
                 Debug.LogErrorFormat("Friends (QueryFriendsCallback): QueryFriends error: {0}", data.ResultCode);
@@ -320,7 +341,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
                 return;
             }
 
-            Debug.LogFormat("Friends (QueryFriendsCallback): Query Friends Complete for user id: {0}", data.LocalUserId);
+            Debug.LogFormat("Friends (QueryFriendsCallback): Query Friends Complete for user id: {0}", data.LocalUserId.Redact());
 
             GetFriendsCountOptions countOptions = new GetFriendsCountOptions()
             {
@@ -354,7 +375,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
                     FriendsStatus friendStatus = FriendsHandle.GetStatus(ref statusOptions);
 
-                    Debug.LogFormat("Friends (QueryFriendsCallback): Friend Status {0} => {1}", friendUserId, friendStatus);
+                    Debug.LogFormat("Friends (QueryFriendsCallback): Friend Status {0} => {1}", friendUserId.Redact(), friendStatus);
 
                     FriendData friendEntry = new FriendData()
                     {
@@ -403,6 +424,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    Debug.LogError("Friends (OnQueryPresenceCompleted): data is null");
             //    return;
             //}
+
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
 
             if (data.ResultCode != Result.Success)
             {
@@ -456,7 +482,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
                 friendData.Presence = presenceInfo;
                 CachedFriendsDirty = true;
 
-                Debug.LogFormat("Friends (OnQueryPresenceCompleted): PresenceInfo (Status) updated for target user: {0}", data.TargetUserId);
+                Debug.LogFormat("Friends (OnQueryPresenceCompleted): PresenceInfo (Status) updated for target user: {0}", data.TargetUserId.Redact());
             }
             else
             {
@@ -464,7 +490,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
                 if(string.IsNullOrEmpty(targetUserIdString))
 
-                Debug.LogWarningFormat("Friends (OnQueryPresenceCompleted): PresenceInfo not stored, couldn't find target user in friends cache: {0}, ", data.TargetUserId);
+                Debug.LogWarningFormat("Friends (OnQueryPresenceCompleted): PresenceInfo not stored, couldn't find target user in friends cache: {0}, ", data.TargetUserId.Redact());
             }
         }
 
@@ -511,6 +537,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    return;
             //}
 
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             if (data.ResultCode != Result.Success)
             {
                 Debug.LogErrorFormat("Friends (OnQueryExternalAccountMappingsCompleted): Error calling QueryExternalAccountMappings: " + data.ResultCode);
@@ -543,7 +574,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
                         }
                         else
                         {
-                            Debug.LogWarningFormat("Friends (OnQueryExternalAccountMappingsCompleted): No connected Epic Account associated with EpicAccountId = ({0})", epidAccountIdString);
+                            Debug.LogWarningFormat("Friends (OnQueryExternalAccountMappingsCompleted): No connected Epic Account associated with EpicAccountId = ({0})", epidAccountIdString.Redact());
                         }
                     }
                     else
@@ -561,7 +592,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
                 }
                 else
                 {
-                    Debug.LogErrorFormat("Friends (OnQueryExternalAccountMappingsCompleted): Error updating ProductUserId for friend {0}", kvp.Key);
+                    Debug.LogErrorFormat("Friends (OnQueryExternalAccountMappingsCompleted): Error updating ProductUserId for friend {0}", kvp.Key.Redact());
                 }
             }
         }
@@ -608,13 +639,18 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    return;
             //}
 
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             if (data.ResultCode != Result.Success)
             {
                 Debug.LogErrorFormat("Friends (QueryUserInfoByDisplaynameCompleted): ResultCode error: {0}", data.ResultCode);
                 return;
             }
 
-            Debug.LogFormat("Friends (QueryUserInfoByDisplaynameCompleted): Query User Info Complete - UserId: {0}", data.TargetUserId);
+            Debug.LogFormat("Friends (QueryUserInfoByDisplaynameCompleted): Query User Info Complete - UserId: {0}", data.TargetUserId.Redact());
 
             FriendData foundUser = new FriendData()
             {
@@ -652,6 +688,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    Debug.LogError("Friends (SendInviteCompleted): data is null");
             //    return;
             //}
+
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
 
             if (data.ResultCode != Result.Success)
             {
@@ -694,6 +735,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    QueryUserInfoCallback?.Invoke(Result.InvalidState);
             //    return;
             //}
+
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
 
             if (data.ResultCode != Result.Success)
             {
@@ -767,6 +813,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    return;
             //}
 
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             if (data.ResultCode != Result.Success)
             {
                 Debug.LogErrorFormat("Friends (OnShowFriendsCallback): Error calling ShowFriends: " + data.ResultCode);
@@ -796,6 +847,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             //    HideFriendsOverlayCallback?.Invoke(Result.InvalidState);
             //    return;
             //}
+
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
 
             if (data.ResultCode != Result.Success)
             {

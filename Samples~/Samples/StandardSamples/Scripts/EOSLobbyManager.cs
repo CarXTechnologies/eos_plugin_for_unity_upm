@@ -934,9 +934,9 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
             /* Verbose Logging: Uncomment to print each time audio is received.
             Debug.LogFormat("Lobbies (OnRTCRoomParticipantAudioUpdateRecieved): participant audio updated. LocalUserId={0}, Room={1}, ParticipantUserId={2}, IsTalking={3}, IsAudioDisabled={4}",
-                data.LocalUserId,
+                data.LocalUserId.Redact(),
                 data.RoomName,
-                data.ParticipantId,
+                data.ParticipantId.Redact(),
                 data.Speaking,
                 data.AudioStatus != RTCAudioStatus.Enabled);
             */
@@ -1320,6 +1320,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnSendInviteCompleted(ref SendInviteCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             //if (data == null)
             //{
             //    Debug.LogError("Lobbies (OnSendInviteCompleted): SendInviteCallbackInfo data is null");
@@ -1337,6 +1342,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnCreateLobbyCompleted(ref CreateLobbyCallbackInfo createLobbyCallbackInfo)
         {
+            if (!createLobbyCallbackInfo.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             OnLobbyCallback LobbyCreatedCallback = createLobbyCallbackInfo.ClientData as OnLobbyCallback;
 
             //if (createLobbyCallbackInfo == null)
@@ -1387,6 +1397,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnUpdateLobbyCallBack(ref UpdateLobbyCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             OnLobbyCallback LobbyModifyCallback = data.ClientData as OnLobbyCallback;
 
             //if (data == null)
@@ -1481,6 +1496,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnDestroyLobbyCompleted(ref DestroyLobbyCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             OnLobbyCallback DestroyLobbyCallback = data.ClientData as OnLobbyCallback;
 
             //if (data == null)
@@ -1701,6 +1721,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnRTCRoomUpdateSendingCompleted(ref UpdateSendingCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             OnLobbyCallback ToggleMuteCallback = data.ClientData as OnLobbyCallback;
 
             //if (data == null)
@@ -1729,7 +1754,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             // Ensure this update is for us
             if(EOSManager.Instance.GetProductUserId() != data.LocalUserId)
             {
-                Debug.LogErrorFormat("Lobbies (OnRTCRoomUpdateSendingCompleted): Incorrect LocalUserId! LocalProductId={0} != data.LocalUserId", LoggingUtils.Redact(EOSManager.Instance.GetProductUserId()), LoggingUtils.Redact(data.LocalUserId));
+                Debug.LogErrorFormat("Lobbies (OnRTCRoomUpdateSendingCompleted): Incorrect LocalUserId! LocalProductId={0} != data.LocalUserId ({1})", LoggingUtils.Redact(EOSManager.Instance.GetProductUserId()), LoggingUtils.Redact(data.LocalUserId));
                 return;
             }
 
@@ -1756,6 +1781,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnRTCRoomUpdateReceivingCompleted(ref UpdateReceivingCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             OnLobbyCallback ToggleMuteCallback = data.ClientData as OnLobbyCallback;
 
             //if (data == null)
@@ -1777,7 +1807,7 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
             // Ensure this update is for our room
             if (!CurrentLobby.RTCRoomName.Equals(data.RoomName, StringComparison.OrdinalIgnoreCase))
             {
-                Debug.LogErrorFormat("Lobbies (OnRTCRoomUpdateReceivingCompleted): Incorrect Room! CurrentLobby.RTCRoomName={0} != data.RoomName", CurrentLobby.RTCRoomName, data.RoomName);
+                Debug.LogErrorFormat("Lobbies (OnRTCRoomUpdateReceivingCompleted): Incorrect Room! CurrentLobby.RTCRoomName={0} != data.RoomName ({1})", CurrentLobby.RTCRoomName, data.RoomName);
                 return;
             }
 
@@ -1846,6 +1876,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnRTCBlockParticipantCompleted(ref BlockParticipantCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             OnLobbyCallback BlockParticipantCallback = data.ClientData as OnLobbyCallback;
 
             if (data.ResultCode != Result.Success)
@@ -1855,19 +1890,19 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
                 return;
             }
 
-            Debug.LogFormat("Lobbies (OnRTCBlockParticipantCompleted): Blocked Participant successfully. Participant={0}, Room={1}, Blocked={2}", data.ParticipantId, data.RoomName, data.Blocked);
+            Debug.LogFormat("Lobbies (OnRTCBlockParticipantCompleted): Blocked Participant successfully. Participant={0}, Room={1}, Blocked={2}", data.ParticipantId.Redact(), data.RoomName, data.Blocked);
 
             // Ensure this update is for our room
             if (!CurrentLobby.RTCRoomName.Equals(data.RoomName, StringComparison.OrdinalIgnoreCase))
             {
-                Debug.LogErrorFormat("Lobbies (OnRTCBlockParticipantCompleted): Incorrect Room! CurrentLobby.RTCRoomName={0} != data.RoomName", CurrentLobby.RTCRoomName, data.RoomName);
+                Debug.LogErrorFormat("Lobbies (OnRTCBlockParticipantCompleted): Incorrect Room! CurrentLobby.RTCRoomName={0} != data.RoomName ({1})", CurrentLobby.RTCRoomName, data.RoomName);
                 return;
             }
 
             // Ensure this update is for us
             if (EOSManager.Instance.GetProductUserId() != data.LocalUserId)
             {
-                Debug.LogErrorFormat("Lobbies (OnRTCBlockParticipantCompleted): Incorrect LocalUserId! LocalProductId={0} != data.LocalUserId", LoggingUtils.Redact(EOSManager.Instance.GetProductUserId()), LoggingUtils.Redact(data.LocalUserId));
+                Debug.LogErrorFormat("Lobbies (OnRTCBlockParticipantCompleted): Incorrect LocalUserId! LocalProductId={0} != data.LocalUserId ({1})", LoggingUtils.Redact(EOSManager.Instance.GetProductUserId()), LoggingUtils.Redact(data.LocalUserId));
                 return;
             }
 
@@ -1923,6 +1958,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnKickMemberCompleted(ref KickMemberCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             OnLobbyCallback KickMemberCallback = data.ClientData as OnLobbyCallback;
 
             //if (data == null)
@@ -1988,6 +2028,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnPromoteMemberCompleted(ref PromoteMemberCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             OnLobbyCallback PromoteMemberCallback = data.ClientData as OnLobbyCallback;
 
             //if (data == null)
@@ -2222,6 +2267,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnLobbySearchCompleted(ref LobbySearchFindCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             //if (data == null)
             //{
             //    Debug.LogError("Lobbies (OnLobbySearchCompleted): LobbySearchFindCallbackInfo data is null");
@@ -2552,6 +2602,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnJoinLobbyCompleted(ref JoinLobbyCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             OnLobbyCallback JoinLobbyCallback = data.ClientData as OnLobbyCallback;
 
             //if (data == null)
@@ -2595,6 +2650,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnLeaveLobbyCompleted(ref LeaveLobbyCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             OnLobbyCallback LeaveLobbyCallback = data.ClientData as OnLobbyCallback;
 
             //if (data == null)
@@ -2648,6 +2708,11 @@ namespace PlayEveryWare.EpicOnlineServices.Samples
 
         private void OnDeclineInviteCompleted(ref RejectInviteCallbackInfo data)
         {
+            if (!data.ResultCode.IsOperationComplete())
+            {
+                return;
+            }
+
             //if (data == null)
             //{
             //    Debug.LogError("Lobbies (OnDeclineInviteCompleted): RejectInviteCallbackInfo data is null");
