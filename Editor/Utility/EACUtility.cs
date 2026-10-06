@@ -134,6 +134,30 @@ namespace PlayEveryWare.EpicOnlineServices.Editor.Build
             return null;
         }
 
+        //the tool can lose its executable bit (e.g. when the package cache is recreated),
+        //then launching it fails with "Access denied" and no integrity certificate is generated
+        private static void EnsureExecutable(string path)
+        {
+#if UNITY_EDITOR_OSX || UNITY_EDITOR_LINUX
+            var procInfo = new System.Diagnostics.ProcessStartInfo("/bin/chmod", string.Format("+x \"{0}\"", path))
+            {
+                UseShellExecute = false,
+                RedirectStandardError = true,
+            };
+
+            using (var process = System.Diagnostics.Process.Start(procInfo))
+            {
+                string error = process.StandardError.ReadToEnd();
+                process.WaitForExit();
+
+                if (process.ExitCode != 0)
+                {
+                    Debug.LogWarning(string.Format("Failed to make '{0}' executable: {1}", path, error));
+                }
+            }
+#endif
+        }
+
         //use anticheat_integritytool to hash protected files and generate certificate for EAC
         private static void GenerateIntegrityCert(BuildReport report, string pathToEACIntegrityTool, string productID,
             string keyFileName, string certFileName, string configFile = null)
@@ -165,6 +189,8 @@ namespace PlayEveryWare.EpicOnlineServices.Editor.Build
                 {
                     integrityToolArgs += string.Format(" \"{0}\"", configFile);
                 }
+
+                EnsureExecutable(pathToEACIntegrityTool);
 
                 var procInfo = new System.Diagnostics.ProcessStartInfo();
                 procInfo.FileName = pathToEACIntegrityTool;
