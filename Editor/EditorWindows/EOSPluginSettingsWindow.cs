@@ -39,23 +39,48 @@ namespace PlayEveryWare.EpicOnlineServices.Editor.Windows
     [Serializable]
     public class EOSPluginSettingsWindow : EOSEditorWindow
     {
+        private const string Title = "EOS Plugin Settings";
+
         private List<IConfigEditor> configEditors;
 
-        public EOSPluginSettingsWindow() : base("EOS Plugin Settings")
+        public EOSPluginSettingsWindow() : base(Title)
         {
         }
 
         [SettingsProvider]
         public static SettingsProvider CreateSettingsProvider()
         {
-            var pluginSettingsWindow = CreateInstance<EOSPluginSettingsWindow>();
-            pluginSettingsWindow.SetIsEmbedded(true);
-            var provider = new SettingsProvider($"Preferences/{pluginSettingsWindow.WindowTitle}", SettingsScope.User)
+            // The window instance lives only while the Preferences page is open:
+            // a hidden EditorWindow that is never shown has no parent view, and
+            // Unity logs "Invalid editor window" for it on every window maximize.
+            EOSPluginSettingsWindow pluginSettingsWindow = null;
+            var provider = new SettingsProvider($"Preferences/{Title}", SettingsScope.User)
             {
-                label = pluginSettingsWindow.WindowTitle,
+                label = Title,
+                activateHandler = (searchContext, rootElement) =>
+                {
+                    if (pluginSettingsWindow == null)
+                    {
+                        pluginSettingsWindow = CreateInstance<EOSPluginSettingsWindow>();
+                        pluginSettingsWindow.hideFlags = HideFlags.DontSave;
+                        pluginSettingsWindow.SetIsEmbedded(true);
+                    }
+                },
+                deactivateHandler = () =>
+                {
+                    if (pluginSettingsWindow != null)
+                    {
+                        DestroyImmediate(pluginSettingsWindow);
+                    }
+
+                    pluginSettingsWindow = null;
+                },
                 guiHandler = (searchContext) =>
                 {
-                    pluginSettingsWindow.OnGUI();
+                    if (pluginSettingsWindow != null)
+                    {
+                        pluginSettingsWindow.OnGUI();
+                    }
                 }
             };
 
